@@ -1,4 +1,5 @@
 import click
+import numpy as np
 import pandas as pd
 from granite.lib import vcf_parser
 import negspy.coordinates as nc
@@ -95,21 +96,18 @@ class Coverage:
         with open(self.output_filepath, "w") as output:
 
             for chr in self.chromosomes:
-                current_pos = 0
-                current_index = 0
                 chr_variants = self.variants_df[self.variants_df.chr == chr]
-                last_pos = chr_variants["pos"].iloc[-1]
-                while current_pos < last_pos:
-                    new_index = current_index + 1
-                    new_pos = TILE_SIZE * new_index
-                    variants_in_bin = chr_variants[
-                        (chr_variants.pos >= current_pos) & (chr_variants.pos < new_pos)
-                    ]
-                    num_variants_in_bin = len(variants_in_bin.index)
-                    line = f"{chr}\t{current_pos}\t{new_pos}\t.\t{num_variants_in_bin}\n"
-                    output.write(line)
-                    current_index = new_index
-                    current_pos = new_pos
+                pos = chr_variants["pos"].to_numpy()
+                # Bins cover [0, last_pos), where last_pos is the position of the chromosome's last record
+                num_bins = -(-int(pos[-1]) // TILE_SIZE)
+                counts = np.bincount(pos // TILE_SIZE, minlength=num_bins)[:num_bins]
+                starts = np.arange(num_bins) * TILE_SIZE
+                output.write(
+                    "".join(
+                        f"{chr}\t{start}\t{start + TILE_SIZE}\t.\t{count}\n"
+                        for start, count in zip(starts.tolist(), counts.tolist())
+                    )
+                )
 
     
 

@@ -20,17 +20,16 @@ classifiers = [
   # Specify the Python versions you support here. In particular, ensure
   # that you indicate whether you support Python 2, Python 3 or both.
   'Programming Language :: Python :: 3',
-  'Programming Language :: Python :: 3.8',
   'Programming Language :: Python :: 3.9',
   'Programming Language :: Python :: 3.10',
 ]
 
 [tool.poetry.dependencies]
-python = ">=3.8,<3.11"
+python = ">=3.9,<3.11"
 click = "^8.1.3"
 pandas = "^1.4.3"
 negspy = "^0.2.24"
-granite-suite = "0.2.0"
+granite-suite = "^0.5.1"
 PyVCF3 = "^1.0.3"
 importlib-resources = "^5.12.0"
 
